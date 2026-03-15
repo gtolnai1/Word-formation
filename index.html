@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B1/B2 Word Formation Practice</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            max-width: 700px;
+            width: 100%;
+        }
+        h1 { color: #2c3e50; text-align: center; }
+        p.instruction { color: #7f8c8d; margin-bottom: 20px; }
+        .exercise-item { margin-bottom: 20px; font-size: 1.1em; line-height: 1.6; }
+        input[type="text"] {
+            padding: 5px;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+            font-size: 1em;
+            width: 150px;
+        }
+        .correct { border: 2px solid #27ae60 !important; background-color: #eafaf1; }
+        .incorrect { border: 2px solid #e74c3c !important; background-color: #fdedec; }
+        .buttons { margin-top: 20px; text-align: center; }
+        button {
+            padding: 10px 20px;
+            font-size: 1em;
+            cursor: pointer;
+            border: none;
+            border-radius: 4px;
+            margin: 0 10px;
+            transition: background 0.3s;
+        }
+        .check-btn { background-color: #3498db; color: white; }
+        .check-btn:hover { background-color: #2980b9; }
+        .restart-btn { background-color: #95a5a6; color: white; }
+        .restart-btn:hover { background-color: #7f8c8d; }
+        .feedback { font-weight: bold; margin-left: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Word Formation Practice</h1>
+    <p class="instruction">Complete the sentences by changing the form of the word in brackets. (B1/B2 Level)</p>
+    
+    <div id="quiz-area"></div>
+
+    <div class="buttons">
+        <button class="check-btn" onclick="checkAnswers()">Check Answers</button>
+        <button class="restart-btn" onclick="initQuiz()">Restart</button>
+    </div>
+</div>
+
+<script>
+    const itemPool = [
+        { s: "The ________ of the flight was delayed by two hours.", b: "DEPART", a: "departure" },
+        { s: "She is a very ________ person who loves helping others.", b: "CARE", a: "caring" },
+        { s: "It is ________ to drive without a license.", b: "LEGAL", a: "illegal" },
+        { s: "The ________ was so loud that everyone heard it.", b: "EXPLODE", a: "explosion" },
+        { s: "He spoke ________ about his experiences in Africa.", b: "PASSION", a: "passionately" },
+        { s: "The weather is very ________ at this time of year.", b: "CHANGE", a: "changeable" },
+        { s: "I need some ________ on which laptop to buy.", b: "ADVISE", a: "advice" },
+        { s: "The ________ of the new bridge will take two years.", b: "CONSTRUCT", a: "construction" },
+        { s: "She made a very ________ suggestion during the meeting.", b: "HELP", a: "helpful" },
+        { s: "The ________ between the two countries is growing.", b: "FRIEND", a: "friendship" },
+        { s: "He is ________ for the mess in the kitchen.", b: "RESPONSE", a: "responsible" },
+        { s: "The ________ of the mountain was a great achievement.", b: "CLIMB", a: "climb" },
+        { s: "You need to ________ your password for security reasons.", b: "STRONG", a: "strengthen" },
+        { s: "The film was quite ________, I almost fell asleep.", b: "BORE", a: "boring" },
+        { s: "There is a ________ of water in many parts of the world.", b: "SHORT", a: "shortage" },
+        { s: "The ________ of the internet has changed our lives.", b: "INVENT", a: "invention" },
+        { s: "She is a very ________ student who always gets good grades.", b: "INTELLIGENCE", a: "intelligent" },
+        { s: "The ________ of the room was very modern.", b: "DECORATE", a: "decoration" },
+        { s: "He was ________ when he heard the news.", b: "ASTONISH", a: "astonished" },
+        { s: "The ________ of the company was unexpected.", b: "FAIL", a: "failure" },
+        { s: "It was a ________ day, so we stayed indoors.", b: "RAIN", a: "rainy" },
+        { s: "The ________ of the car was very expensive.", b: "REPAIR", a: "repair" },
+        { s: "She has a very ________ personality.", b: "ATTRACT", a: "attractive" },
+        { s: "The ________ of the team was due to hard work.", b: "SUCCEED", a: "success" },
+        { s: "He is ________ to finish the project on time.", b: "ABLE", a: "unable" },
+        { s: "The ________ of the city is increasing rapidly.", b: "POPULATE", a: "population" },
+        { s: "She gave a very ________ performance.", b: "POWER", a: "powerful" },
+        { s: "The ________ of the situation was serious.", b: "DARK", a: "darkness" },
+        { s: "He is a very ________ businessman.", b: "WEALTH", a: "wealthy" },
+        { s: "The ________ of the book was a surprise.", b: "END", a: "ending" },
+        { s: "She is ________ about her future career.", b: "ANXIETY", a: "anxious" },
+        { s: "The ________ of the building was impressive.", b: "HIGH", a: "height" },
+        { s: "He was ________ for his help.", b: "GRATE", a: "grateful" },
+        { s: "The ________ of the music was too high.", b: "VOLUMINOUS", a: "volume" },
+        { s: "She is a very ________ person.", b: "RELY", a: "reliable" },
+        { s: "The ________ of the experiment was a success.", b: "CONCLUDE", a: "conclusion" },
+        { s: "He is ________ in his new job.", b: "HAPPY", a: "happy" },
+        { s: "The ________ of the forest is beautiful.", b: "SILENT", a: "silence" },
+        { s: "She is a very ________ artist.", b: "CREATE", a: "creative" },
+        { s: "The ________ of the problem was difficult.", b: "SOLVE", a: "solution" },
+        { s: "He was ________ by the beauty of the landscape.", b: "AMAZE", a: "amazed" },
+        { s: "The ________ of the party was great.", b: "ORGANIZE", a: "organization" },
+        { s: "She is ________ of her achievements.", b: "PRIDE", a: "proud" },
+        { s: "The ________ of the water was clear.", b: "PURE", a: "purity" },
+        { s: "He is a very ________ person.", b: "SENSE", a: "sensible" },
+        { s: "The ________ of the trip was exciting.", b: "BEGIN", a: "beginning" },
+        { s: "She is ________ in her studies.", b: "INTEREST", a: "interested" },
+        { s: "The ________ of the sun was bright.", b: "BRIGHT", a: "brightness" },
+        { s: "He is a very ________ driver.", b: "CAUTION", a: "cautious" },
+        { s: "The ________ of the story was sad.", b: "TRAGIC", a: "tragedy" },
+        { s: "She is ________ with her new car.", b: "SATISFY", a: "satisfied" },
+        { s: "The ________ of the room was small.", b: "WIDE", a: "width" },
+        { s: "He is a very ________ person.", b: "KIND", a: "kind" },
+        { s: "The ________ of the movie was long.", b: "LONG", a: "length" },
+        { s: "She is ________ about the results.", b: "OPTIMISM", a: "optimistic" },
+        { s: "The ________ of the cake was delicious.", b: "SWEET", a: "sweetness" },
+        { s: "He is a very ________ person.", b: "HONEST", a: "honest" },
+        { s: "The ________ of the day was hot.", b: "HEAT", a: "heat" },
+        { s: "She is ________ of her new house.", b: "ENVY", a: "envious" },
+        { s: "The ________ of the sea was calm.", b: "DEEP", a: "depth" }
+    ];
+
+    let currentItems = [];
+
+    function initQuiz() {
+        const shuffled = [...itemPool].sort(() => 0.5 - Math.random());
+        currentItems = shuffled.slice(0, 5);
+        const quizArea = document.getElementById('quiz-area');
+        quizArea.innerHTML = '';
+
+        currentItems.forEach((item, index) => {
+            const div = document.createElement('div');
+            div.className = 'exercise-item';
+            const sentenceParts = item.s.split('________');
+            div.innerHTML = `${index + 1}. ${sentenceParts[0]} 
+                <input type="text" id="input-${index}" autocomplete="off"> 
+                ${sentenceParts[1]} (<strong>${item.b}</strong>)
+                <span id="feedback-${index}" class="feedback"></span>`;
+            quizArea.appendChild(div);
+        });
+    }
+
+    function checkAnswers() {
+        currentItems.forEach((item, index) => {
+            const userInput = document.getElementById(`input-${index}`).value.trim().toLowerCase();
+            const feedback = document.getElementById(`feedback-${index}`);
+            const inputField = document.getElementById(`input-${index}`);
+
+            if (userInput === item.a.toLowerCase()) {
+                feedback.innerHTML = '✓';
+                feedback.style.color = '#27ae60';
+                inputField.className = 'correct';
+            } else {
+                feedback.innerHTML = `✗ (Correct: ${item.a})`;
+                feedback.style.color = '#e74c3c';
+                inputField.className = 'incorrect';
+            }
+        });
+    }
+
+    // Initialize on load
+    window.onload = initQuiz;
+</script>
+
+</body>
+</html>
